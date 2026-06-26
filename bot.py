@@ -115,7 +115,7 @@ async def main():
 
     try:
         # Start the keep-alive server for Render
-        await start_web_server()
+        await start_web_server(bot)
         
         await bot.start(Config.DISCORD_TOKEN)
     except KeyboardInterrupt:

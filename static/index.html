@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Discord Bot - Dashboard & Control Panel</title>
+    <meta name="description" content="Manage and monitor your premium AI-powered Discord Bot in real-time. Inspect metrics, chat sandbox, and view logs.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-surface: #121214;
+            --bg-card: #18181b;
+            --border-color: #27272a;
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            
+            --color-primary: #6366f1; /* Indigo */
+            --color-primary-rgb: 99, 102, 241;
+            --color-accent: #10b981; /* Emerald */
+            --color-accent-rgb: 16, 185, 129;
+            --color-warning: #f59e0b; /* Amber */
+            --color-danger: #ef4444; /* Red */
+            
+            --glow-color: rgba(99, 102, 241, 0.15);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .bot-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .bot-avatar-container {
+            position: relative;
+        }
+
+        .bot-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid var(--color-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .status-dot {
+            width: 14px;
+            height: 14px;
+            background-color: var(--color-accent);
+            border: 3px solid var(--bg-surface);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+            animation: pulse-status 2s infinite;
+        }
+
+        @keyframes pulse-status {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .bot-name-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bot-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .bot-status-text {
+            font-size: 0.8rem;
+            color: var(--color-accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            width: 100%;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+            background-color: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .nav-link.active {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.25);
+            border: 1px solid transparent;
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2.5rem 3rem;
+            max-width: 1400px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: #5558e6;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-secondary);
+        }
+
+        /* Tab Content Panel */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Metrics Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .metric-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2), 0 0 15px var(--glow-color);
+            transform: translateY(-2px);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-primary), transparent);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: rgba(99, 102, 241, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            color: var(--color-primary);
+            font-size: 1.25rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .metric-card:nth-child(2) .metric-icon-wrapper {
+            background-color: rgba(16, 185, 129, 0.06);
+            color: var(--color-accent);
+            border-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .metric-card:nth-child(3) .metric-icon-wrapper {
+            background-color: rgba(245, 158, 11, 0.06);
+            color: var(--color-warning);
+            border-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .metric-card:nth-child(4) .metric-icon-wrapper {
+            background-color: rgba(239, 68, 68, 0.06);
+            color: var(--color-danger);
+            border-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .metric-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* Main Section Cards */
+        .section-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Commands Section */
+        .search-bar {
+            position: relative;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .commands-categories {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .category-tab:hover, .category-tab.active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--color-primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .commands-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .command-item {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: var(--transition-smooth);
+        }
+
+        .command-item:hover {
+            border-color: rgba(255,255,255,0.1);
+            transform: translateX(3px);
+        }
+
+        .command-trigger-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .command-trigger {
+            font-family: monospace;
+            background-color: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .command-category-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .command-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Live Console (Log monitor) */
+        .console-container {
+            background-color: #0b0b0d;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 1.25rem;
+            height: 420px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #d4d4d8;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .console-line {
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .console-line.info { color: #38bdf8; }
+        .console-line.warning { color: #fbbf24; }
+        .console-line.error { color: #f87171; }
+        .console-line.success { color: #34d399; }
+
+        /* Chat Playground Sandbox */
+        .chat-sandbox {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background-color: var(--bg-surface);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-header-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--color-primary);
+        }
+
+        .chat-header-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chat-msg {
+            max-width: 75%;
+            padding: 0.85rem 1.1rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .chat-msg.bot {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-msg.user {
+            background-color: var(--color-primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+
+        .chat-msg p {
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-msg p:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-msg pre {
+            background-color: #0b0b0d;
+            padding: 0.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-top: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-msg code {
+            font-family: monospace;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .chat-send-btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .chat-send-btn:hover {
+            background-color: #5558e6;
+            transform: scale(1.03);
+        }
+
+        /* Responsiveness */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                padding: 2rem 0.5rem;
+                align-items: center;
+            }
+
+            .bot-profile {
+                justify-content: center;
+                border-bottom: none;
+                margin-bottom: 1.5rem;
+            }
+
+            .bot-name-wrapper, .sidebar-footer, .nav-link-text {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="bot-profile">
+            <div class="bot-avatar-container">
+                <img id="sidebar-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Bot Avatar" class="bot-avatar">
+                <div class="status-dot"></div>
+            </div>
+            <div class="bot-name-wrapper">
+                <span id="sidebar-bot-name" class="bot-name">AI Discord Bot</span>
+                <span id="sidebar-bot-status" class="bot-status-text">Starting Up</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-item">
+                <a class="nav-link active" onclick="switchTab('dashboard', this)">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span class="nav-link-text">Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link" onclick="switchTab('chat-tab', this)">
+                    <i class="fa-solid fa-comments"></i>
+                    <span class="nav-link-text">AI Playground</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link" onclick="switchTab('commands-tab', this)">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span class="nav-link-text">Commands</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link" onclick="switchTab('console-tab', this)">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span class="nav-link-text">Live Console</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>AI Discord Bot Panel</p>
+            <p style="margin-top: 0.25rem;">v2.1.0 • Running on Render</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <header>
+            <div>
+                <h1 class="page-title" id="page-header-title">System Dashboard</h1>
+                <p id="page-header-subtitle" style="color: var(--text-secondary); margin-top: 0.25rem;">Real-time metrics and overall system status.</p>
+            </div>
+            <div class="header-actions">
+                <a href="/api/stats" target="_blank" class="btn btn-outline">
+                    <i class="fa-solid fa-code"></i> API JSON
+                </a>
+                <button onclick="refreshData()" class="btn btn-primary">
+                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab 1: Dashboard Panel -->
+        <div id="dashboard" class="tab-panel active">
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div class="metric-title">Active Servers</div>
+                    <div class="metric-value" id="metric-guilds">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="metric-title">Total Members</div>
+                    <div class="metric-value" id="metric-users">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <div class="metric-title">API Latency</div>
+                    <div class="metric-value" id="metric-latency">0ms</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div class="metric-title">Uptime</div>
+                    <div class="metric-value" id="metric-uptime">00:00:00</div>
+                </div>
+            </div>
+
+            <!-- Bot Details Card -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-circle-info" style="color: var(--color-primary);"></i> Bot Overview
+                    </h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; color: var(--text-secondary);">
+                    <div>
+                        <strong style="color: var(--text-primary);">Host Platform</strong>
+                        <p style="margin-top: 0.25rem;">Render Cloud</p>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-primary);">Runtime Environment</strong>
+                        <p style="margin-top: 0.25rem;">Python 3.12+</p>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-primary);">AI Engine Model</strong>
+                        <p style="margin-top: 0.25rem;">Llama-3.3-70b-versatile</p>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-primary);">Memory Footprint</strong>
+                        <p id="metric-memory" style="margin-top: 0.25rem;">Calculating...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: AI Playground Sandbox -->
+        <div id="chat-tab" class="tab-panel">
+            <div class="section-card" style="padding: 1.5rem;">
+                <div class="section-header" style="margin-bottom: 1rem; padding-bottom: 0.75rem;">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-comments" style="color: var(--color-primary);"></i> AI Playground
+                    </h2>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;">Test prompts and model outputs in isolation without spamming Discord.</p>
+                </div>
+
+                <div class="chat-sandbox">
+                    <div class="chat-header">
+                        <img id="chat-bot-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Bot" class="chat-header-avatar">
+                        <div>
+                            <div class="chat-header-title" id="chat-bot-name">AI Assistant</div>
+                            <div style="font-size: 0.75rem; color: var(--color-accent); font-weight: 500;">Online Sandbox</div>
+                        </div>
+                    </div>
+                    <div class="chat-body" id="chat-messages-container">
+                        <div class="chat-msg bot">
+                            Hello! I am your Discord Bot's internal AI agent powered by Groq. Feel free to prompt me here to test my responses.
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input-field" placeholder="Ask the bot something..." class="chat-input" onkeydown="handleChatSubmit(event)">
+                        <button onclick="sendChatMessage()" class="chat-send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Commands Manual -->
+        <div id="commands-tab" class="tab-panel">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-book-open" style="color: var(--color-primary);"></i> Commands Documentation
+                    </h2>
+                </div>
+                
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="command-search" placeholder="Search bot commands..." class="search-input" oninput="filterCommands()">
+                </div>
+
+                <div class="commands-categories">
+                    <button class="category-tab active" onclick="filterCategory('all', this)">All</button>
+                    <button class="category-tab" onclick="filterCategory('ai', this)">AI Chat</button>
+                    <button class="category-tab" onclick="filterCategory('utility', this)">Utility</button>
+                    <button class="category-tab" onclick="filterCategory('moderation', this)">Moderation</button>
+                    <button class="category-tab" onclick="filterCategory('administration', this)">Administration</button>
+                </div>
+
+                <div class="commands-list" id="commands-list-container">
+                    <!-- AI -->
+                    <div class="command-item" data-category="ai">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">@Mention &lt;message&gt;</span>
+                            <span class="command-category-label">AI Chat</span>
+                        </div>
+                        <div class="command-desc">Interact directly with the Groq Llama AI. Bot maintains a dynamic rolling message memory within the channel.</div>
+                    </div>
+                    <div class="command-item" data-category="ai">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/clear_memory</span>
+                            <span class="command-category-label">AI Chat</span>
+                        </div>
+                        <div class="command-desc">Erase the channel/thread context memory cache from SQLite.</div>
+                    </div>
+                    <!-- Utility -->
+                    <div class="command-item" data-category="utility">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/ping</span>
+                            <span class="command-category-label">Utility</span>
+                        </div>
+                        <div class="command-desc">Responds with websocket gateway latency metrics in milliseconds.</div>
+                    </div>
+                    <div class="command-item" data-category="utility">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/stats</span>
+                            <span class="command-category-label">Utility</span>
+                        </div>
+                        <div class="command-desc">Inspect memory usage, uptime duration, guild size, and connection ping.</div>
+                    </div>
+                    <div class="command-item" data-category="utility">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/about</span>
+                            <span class="command-category-label">Utility</span>
+                        </div>
+                        <div class="command-desc">Shows bot framework properties, version tags, and general build features.</div>
+                    </div>
+                    <div class="command-item" data-category="utility">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/invite</span>
+                            <span class="command-category-label">Utility</span>
+                        </div>
+                        <div class="command-desc">Generates a bot OAuth2 invite link pre-configured with administrator permissions.</div>
+                    </div>
+                    <!-- Moderation -->
+                    <div class="command-item" data-category="moderation">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/warn &lt;user&gt; &lt;reason&gt;</span>
+                            <span class="command-category-label">Moderation</span>
+                        </div>
+                        <div class="command-desc">Applies a formal moderation warning. Saves warnings directly into the SQL database.</div>
+                    </div>
+                    <div class="command-item" data-category="moderation">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/warnings &lt;user&gt;</span>
+                            <span class="command-category-label">Moderation</span>
+                        </div>
+                        <div class="command-desc">Pulls up full database warning logs and records for the target server member.</div>
+                    </div>
+                    <div class="command-item" data-category="moderation">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/ban &lt;user&gt; [reason]</span>
+                            <span class="command-category-label">Moderation</span>
+                        </div>
+                        <div class="command-desc">Bans the user and cleans up their message history. Logs the action in audit channel.</div>
+                    </div>
+                    <div class="command-item" data-category="moderation">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/purge &lt;amount&gt;</span>
+                            <span class="command-category-label">Moderation</span>
+                        </div>
+                        <div class="command-desc">Deletes the specified amount of recent channel messages (maximum 100).</div>
+                    </div>
+                    <!-- Administration -->
+                    <div class="command-item" data-category="administration">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/settings view</span>
+                            <span class="command-category-label">Administration</span>
+                        </div>
+                        <div class="command-desc">Displays guild prefixes, auto-mod enforcement values, and limitations.</div>
+                    </div>
+                    <div class="command-item" data-category="administration">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/settings prefix &lt;prefix&gt;</span>
+                            <span class="command-category-label">Administration</span>
+                        </div>
+                        <div class="command-desc">Saves a new custom command symbol prefix for text message listeners in this server.</div>
+                    </div>
+                    <div class="command-item" data-category="administration">
+                        <div class="command-trigger-row">
+                            <span class="command-trigger">/settings automod &lt;true/false&gt;</span>
+                            <span class="command-category-label">Administration</span>
+                        </div>
+                        <div class="command-desc">Toggle the automated content moderation filter globally for the server.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Live Console Logs -->
+        <div id="console-tab" class="tab-panel">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-receipt" style="color: var(--color-primary);"></i> System Log Console
+                    </h2>
+                    <button onclick="clearWebConsole()" class="btn btn-outline btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                        Clear Screen
+                    </button>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.9rem;">
+                    Exposes the last 50 entries in <code>logs/bot.log</code>. Automatically polls every 3 seconds to show live diagnostic logs.
+                </p>
+                <div class="console-container" id="web-console-output">
+                    <div class="console-line info">Console logger attached. Fetching live logs...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- UI Interaction Scripts -->
+    <script>
+        // System variables
+        let uptimeSeconds = 0;
+        let uptimeInterval = null;
+        let activeTab = 'dashboard';
+        let logPoller = null;
+
+        // Switch panel tabs
+        function switchTab(tabId, el) {
+            // Update Active Link State
+            document.querySelectorAll('.nav-link').forEach(item => {
+                item.classList.remove('active');
+            });
+            el.classList.add('active');
+
+            // Toggle Content Panels
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            // Handle titles
+            const headerTitle = document.getElementById('page-header-title');
+            const headerDesc = document.getElementById('page-header-subtitle');
+            
+            if (tabId === 'dashboard') {
+                headerTitle.textContent = "System Dashboard";
+                headerDesc.textContent = "Real-time metrics and overall system status.";
+                activeTab = 'dashboard';
+            } else if (tabId === 'chat-tab') {
+                headerTitle.textContent = "AI Playground";
+                headerDesc.textContent = "Run sandbox queries against the bot's Llama 3 models.";
+                activeTab = 'chat';
+            } else if (tabId === 'commands-tab') {
+                headerTitle.textContent = "Command Manual";
+                headerDesc.textContent = "Complete reference guide for standard and slash operations.";
+                activeTab = 'commands';
+            } else if (tabId === 'console-tab') {
+                headerTitle.textContent = "Live Console";
+                headerDesc.textContent = "Live diagnostic logs and trace details.";
+                activeTab = 'console';
+                fetchLogs(); // Trigger immediate pull
+            }
+        }
+
+        // Increment Uptime
+        function startUptimeCounter(initialSeconds) {
+            if (uptimeInterval) clearInterval(uptimeInterval);
+            uptimeSeconds = initialSeconds;
+            
+            const formatTime = (secs) => {
+                const h = Math.floor(secs / 3600);
+                const m = Math.floor((secs % 3600) / 60);
+                const s = Math.floor(secs % 60);
+                return [
+                    h.toString().padStart(2, '0'),
+                    m.toString().padStart(2, '0'),
+                    s.toString().padStart(2, '0')
+                ].join(':');
+            };
+
+            uptimeInterval = setInterval(() => {
+                uptimeSeconds++;
+                document.getElementById('metric-uptime').textContent = formatTime(uptimeSeconds);
+            }, 1000);
+        }
+
+        // Fetch Live Stats
+        async function refreshData() {
+            try {
+                const res = await fetch('/api/stats');
+                if (!res.ok) throw new Error("API Connection Failed");
+                const data = await res.json();
+
+                // Update text elements
+                document.getElementById('metric-guilds').textContent = data.guilds + " servers";
+                document.getElementById('metric-users').textContent = data.users + " members";
+                document.getElementById('metric-latency').textContent = data.latency + "ms";
+                document.getElementById('metric-memory').textContent = data.memory;
+                
+                // Update avatar and labels
+                if (data.bot_avatar) {
+                    document.getElementById('sidebar-avatar').src = data.bot_avatar;
+                    document.getElementById('chat-bot-avatar').src = data.bot_avatar;
+                }
+                if (data.bot_name) {
+                    document.getElementById('sidebar-bot-name').textContent = data.bot_name;
+                    document.getElementById('chat-bot-name').textContent = data.bot_name;
+                }
+
+                // Status configuration
+                const statusDot = document.querySelector('.status-dot');
+                const statusText = document.getElementById('sidebar-bot-status');
+                if (data.status === 'online') {
+                    statusText.textContent = "Online";
+                    statusText.style.color = 'var(--color-accent)';
+                    statusDot.style.backgroundColor = 'var(--color-accent)';
+                    statusDot.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.6)';
+                } else {
+                    statusText.textContent = "Connecting";
+                    statusText.style.color = 'var(--color-warning)';
+                    statusDot.style.backgroundColor = 'var(--color-warning)';
+                    statusDot.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.6)';
+                }
+
+                // Set Uptime
+                startUptimeCounter(data.uptime);
+            } catch (err) {
+                console.error("Dashboard pull failed: ", err);
+                document.getElementById('sidebar-bot-status').textContent = "Offline";
+                document.getElementById('sidebar-bot-status').style.color = 'var(--color-danger)';
+                const statusDot = document.querySelector('.status-dot');
+                statusDot.style.backgroundColor = 'var(--color-danger)';
+                statusDot.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.6)';
+            }
+        }
+
+        // Fetch logs
+        async function fetchLogs() {
+            if (activeTab !== 'console') return;
+            try {
+                const res = await fetch('/api/logs');
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                
+                const container = document.getElementById('web-console-output');
+                container.innerHTML = ''; // Clear prior logs
+
+                if (data.logs && data.logs.length > 0) {
+                    data.logs.forEach(line => {
+                        const div = document.createElement('div');
+                        div.className = 'console-line';
+                        
+                        // Parse simple level tags to assign coloring class
+                        if (line.includes('[INFO]') || line.includes('INFO ')) {
+                            div.classList.add('info');
+                        } else if (line.includes('[WARNING]') || line.includes('WARN')) {
+                            div.classList.add('warning');
+                        } else if (line.includes('[ERROR]') || line.includes('ERROR') || line.includes('CRITICAL')) {
+                            div.classList.add('error');
+                        } else if (line.includes('Success') || line.includes('Successfully')) {
+                            div.classList.add('success');
+                        }
+                        
+                        div.textContent = line;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<div class="console-line text-muted">No logs recorded yet in logs/bot.log</div>';
+                }
+                
+                // Auto scroll
+                container.scrollTop = container.scrollHeight;
+            } catch (err) {
+                console.error("Failed to load logs");
+            }
+        }
+
+        function clearWebConsole() {
+            document.getElementById('web-console-output').innerHTML = '<div class="console-line text-muted">Console cleared by user. Waiting for next update...</div>';
+        }
+
+        // Chat Sandbox controls
+        function handleChatSubmit(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input-field');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Clear Input
+            input.value = '';
+
+            // Render User Bubble
+            const container = document.getElementById('chat-messages-container');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg user';
+            userMsg.textContent = message;
+            container.appendChild(userMsg);
+            container.scrollTop = container.scrollHeight;
+
+            // Render Loader Bubble
+            const loadBubble = document.createElement('div');
+            loadBubble.className = 'chat-msg bot';
+            loadBubble.id = 'chat-typing-loader';
+            loadBubble.innerHTML = '<i class="fa-solid fa-ellipsis fa-bounce"></i> typing...';
+            container.appendChild(loadBubble);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await res.json();
+                loadBubble.remove(); // Delete loader
+
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-msg bot';
+                
+                // Simple markdown formatter wrapper
+                let formattedText = data.response
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>');
+                
+                botMsg.innerHTML = formattedText;
+                container.appendChild(botMsg);
+                container.scrollTop = container.scrollHeight;
+            } catch (err) {
+                loadBubble.remove();
+                const errMsg = document.createElement('div');
+                errMsg.className = 'chat-msg bot';
+                errMsg.style.borderColor = 'var(--color-danger)';
+                errMsg.textContent = "Error: Failed to connect to server backend.";
+                container.appendChild(errMsg);
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // Command filtering
+        function filterCategory(category, el) {
+            document.querySelectorAll('.category-tab').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+
+            const items = document.querySelectorAll('.command-item');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Quick search filter
+        function filterCommands() {
+            const query = document.getElementById('command-search').value.toLowerCase().trim();
+            const items = document.querySelectorAll('.command-item');
+            
+            // Get active category filter
+            const activeCategory = document.querySelector('.category-tab.active').textContent.toLowerCase();
+            
+            items.forEach(item => {
+                const cmdText = item.querySelector('.command-trigger').textContent.toLowerCase();
+                const descText = item.querySelector('.command-desc').textContent.toLowerCase();
+                const category = item.getAttribute('data-category');
+                
+                const matchesSearch = cmdText.includes(query) || descText.includes(query);
+                const matchesCategory = activeCategory === 'all' || 
+                                       (activeCategory === 'ai chat' && category === 'ai') ||
+                                       category === activeCategory;
+
+                if (matchesSearch && matchesCategory) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Startup Hooks
+        refreshData();
+        setInterval(refreshData, 5000); // Pull stats every 5s
+        setInterval(fetchLogs, 3000);   // Pull logs every 3s
+    </script>
+</body>
+</html>
