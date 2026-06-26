@@ -1,0 +1,32 @@
+# Git
+.git/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment / secrets
+.env
+*.env
+
+# Database and logs
+database/
+logs/
+*.db
+*.sqlite
+
+# IDEs
+.vscode/
+.idea/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

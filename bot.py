@@ -1,0 +1,132 @@
+import os
+import sys
+import asyncio
+import discord
+from discord.ext import commands
+from config import Config
+from services.database_service import DatabaseService
+from services.memory_service import MemoryService
+from services.ai_service import AiService
+from utils.logger import setup_logger
+
+# Validate configurations before startup
+Config.validate()
+
+# Setup root logger
+logger = setup_logger("DiscordBot", Config.LOG_LEVEL)
+
+class AIResponseBot(commands.Bot):
+    def __init__(self):
+        # Configure intents
+        intents = discord.Intents.default()
+        intents.message_content = True
+        intents.members = True
+        intents.presences = True
+
+        super().__init__(
+            command_prefix=self.get_dynamic_prefix,
+            intents=intents,
+            owner_id=Config.OWNER_ID if Config.OWNER_ID > 0 else None,
+            help_command=None  # Disable default help command since we'll build a custom help cog
+        )
+
+        # Initialize services
+        self.database = DatabaseService(Config.DATABASE_PATH)
+        self.memory = MemoryService(self.database, Config.MAX_MEMORY_MESSAGES)
+        self.ai = AiService(Config.GROQ_API_KEY)
+
+    async def get_dynamic_prefix(self, bot, message: discord.Message) -> str:
+        """Dynamic command prefix resolver based on guild settings."""
+        if not message.guild:
+            return Config.BOT_PREFIX
+        try:
+            settings = await self.database.get_guild_settings(message.guild.id)
+            return settings.get("prefix", Config.BOT_PREFIX)
+        except Exception as e:
+            logger.error(f"Failed to fetch prefix for guild {message.guild.id}: {e}")
+            return Config.BOT_PREFIX
+
+    async def setup_hook(self) -> None:
+        """Initialize database, load cogs, and sync slash commands."""
+        # 1. Initialize Database
+        await self.database.initialize()
+
+        # 2. Load Cogs
+        cogs_dir = "cogs"
+        if not os.path.exists(cogs_dir):
+            os.makedirs(cogs_dir)
+            logger.warning(f"Created empty '{cogs_dir}' directory.")
+
+        for filename in os.listdir(cogs_dir):
+            if filename.endswith(".py") and not filename.startswith("__"):
+                cog_name = f"cogs.{filename[:-3]}"
+                try:
+                    await self.load_extension(cog_name)
+                    logger.info(f"Loaded extension: {cog_name}")
+                except Exception as e:
+                    logger.exception(f"Failed to load extension {cog_name}")
+
+        # 3. Register Slash Commands
+        # For production bots, commands are synced globally.
+        # This can take up to an hour to register globally on Discord,
+        # but is required for production.
+        try:
+            logger.info("Syncing slash commands globally...")
+            synced = await self.tree.sync()
+            logger.info(f"Successfully synced {len(synced)} slash commands.")
+        except Exception as e:
+            logger.error(f"Failed to sync slash commands: {e}")
+
+    async def on_ready(self) -> None:
+        """Event listener when the bot is ready."""
+        logger.info(f"Logged in as {self.user.name} ({self.user.id})")
+        logger.info(f"Connected to {len(self.guilds)} guilds.")
+        
+        # Set standard activity status
+        activity = discord.Activity(
+            type=discord.ActivityType.watching,
+            name=f"mentions | {Config.BOT_PREFIX}help"
+        )
+        await self.change_presence(activity=activity)
+
+    async def close(self) -> None:
+        """Graceful shutdown sequence."""
+        logger.info("Shutdown sequence initiated...")
+        
+        # Close database connection
+        await self.database.close()
+        
+        # Call superclass close
+        await super().close()
+        logger.info("Bot successfully shut down.")
+
+async def main():
+    # Setup directories
+    for path in ["database", "logs"]:
+        if not os.path.exists(path):
+            os.makedirs(path)
+
+    bot = AIResponseBot()
+
+    # Handle OS signals for graceful shutdown
+    # Note: loop.add_signal_handler is not fully supported on Windows.
+    # We will rely on standard try-finally block in async loop.
+    try:
+        await bot.start(Config.DISCORD_TOKEN)
+    except KeyboardInterrupt:
+        logger.info("KeyboardInterrupt received. Stopping bot...")
+    except Exception as e:
+        logger.exception("An unhandled exception occurred during bot execution")
+    finally:
+        if not bot.is_closed():
+            await bot.close()
+
+if __name__ == "__main__":
+    if sys.platform == "win32":
+        # Windows loop policy support for asyncio
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
