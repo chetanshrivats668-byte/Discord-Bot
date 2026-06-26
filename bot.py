@@ -111,7 +111,12 @@ async def main():
     # Handle OS signals for graceful shutdown
     # Note: loop.add_signal_handler is not fully supported on Windows.
     # We will rely on standard try-finally block in async loop.
+    from utils.keep_alive import start_web_server
+
     try:
+        # Start the keep-alive server for Render
+        await start_web_server()
+        
         await bot.start(Config.DISCORD_TOKEN)
     except KeyboardInterrupt:
         logger.info("KeyboardInterrupt received. Stopping bot...")
