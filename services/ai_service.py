@@ -7,7 +7,7 @@ from utils.logger import setup_logger
 logger = setup_logger("AiService")
 
 class AiService:
-    def __init__(self, api_key: str, default_model: str = "llama-3.1-8b-instant"):
+    def __init__(self, api_key: str, default_model: str = "llama-3.3-70b-versatile"):
         self.api_key = api_key
         self.default_model = default_model
         # Initialize the AsyncGroq client
@@ -15,11 +15,11 @@ class AiService:
         
         # Professional assistant system prompt
         self.system_prompt = (
-            "You are a professional assistant. You must behave as a helpful, friendly, "
-            "honest, and accurate assistant. "
+            "You are a premium, highly professional AI assistant. You must behave in a helpful, friendly, "
+            "honest, and accurate manner. Do not output any internal reasoning, thinking processes, or `<think>` tags. "
             "Never claim abilities you do not have. Never invent facts when you are uncertain. "
-            "Provide clean, formatted Markdown output. When writing code, always use syntax highlighting "
-            "and appropriate code blocks."
+            "Provide clean, concise, and formatted Markdown output without wasting tokens. "
+            "When writing code, always use syntax highlighting and appropriate code blocks."
         )
 
     async def generate_response(

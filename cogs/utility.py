@@ -34,7 +34,7 @@ class Utility(commands.Cog):
                 {"name": "Developer / Owner", "value": f"<@{self.bot.owner_id}>" if self.bot.owner_id else "Not Configured", "inline": True},
                 {"name": "Library", "value": f"discord.py v{discord.__version__}", "inline": True},
                 {"name": "Python Version", "value": sys.version.split()[0], "inline": True},
-                {"name": "AI Service Model", "value": "Llama 3 (via Groq API)", "inline": True},
+                {"name": "AI Service Model", "value": "openai/gpt-oss-20b (via Groq API)", "inline": True},
                 {"name": "Database", "value": "SQLite (aiosqlite)", "inline": True},
                 {"name": "Features", "value": "AI Conversation, Auto-moderation, Moderation Actions, Logging", "inline": False}
             ],
