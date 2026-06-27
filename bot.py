@@ -27,7 +27,8 @@ class AIResponseBot(commands.Bot):
             command_prefix=self.get_dynamic_prefix,
             intents=intents,
             owner_id=Config.OWNER_ID if Config.OWNER_ID > 0 else None,
-            help_command=None  # Disable default help command since we'll build a custom help cog
+            help_command=None,  # Disable default help command since we'll build a custom help cog
+            proxy=Config.PROXY if Config.PROXY else None
         )
 
         # Initialize services

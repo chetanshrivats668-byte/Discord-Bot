@@ -12,6 +12,7 @@ class Config:
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
     BOT_PREFIX: str = os.getenv("BOT_PREFIX", "!")
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
+    PROXY: str = os.getenv("PROXY", "")
     
     # Owner ID handling
     _owner_id_raw = os.getenv("OWNER_ID", "")
