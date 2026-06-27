@@ -205,6 +205,7 @@
             letter-spacing: -0.03em;
             background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
@@ -1017,7 +1018,7 @@
                 activeTab = 'dashboard';
             } else if (tabId === 'chat-tab') {
                 headerTitle.textContent = "AI Playground";
-                headerDesc.textContent = "Run sandbox queries against the bot's Llama 3 models.";
+                headerDesc.textContent = "Run sandbox queries against the bot's GPT-OSS-20B model.";
                 activeTab = 'chat';
             } else if (tabId === 'commands-tab') {
                 headerTitle.textContent = "Command Manual";

@@ -7,7 +7,7 @@ from utils.logger import setup_logger
 logger = setup_logger("AiService")
 
 class AiService:
-    def __init__(self, api_key: str, default_model: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, default_model: str = "openai/gpt-oss-20b"):
         self.api_key = api_key
         self.default_model = default_model
         # Initialize the AsyncGroq client

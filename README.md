@@ -4,7 +4,7 @@ A production-ready, feature-rich Discord bot powered by Python, `discord.py` 2.x
 
 ## Features
 
-- 🤖 **AI Chat (Groq API):** Responds when mentioned using the Llama 3 model (isolated in `services/ai_service.py`).
+- 🤖 **AI Chat (Groq API):** Responds when mentioned using the openai/gpt-oss-20b model (isolated in `services/ai_service.py`).
 - 🧠 **Persistent Conversation Memory:** Maintains a rolling window of recent channel/thread messages using SQLite and an in-memory cache.
 - ⚙️ **Custom Prefix & Settings:** Guild-specific settings stored in SQLite. Toggles for Auto-Mod filters.
 - 🛡️ **Comprehensive Moderation:** Tools for warnings history, kick, ban, timeout (mute), locks, slowmode, and role management.
