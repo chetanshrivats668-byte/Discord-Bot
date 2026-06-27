@@ -50,15 +50,17 @@ class AIResponseBot(commands.Bot):
         # Restrict slash commands to the bot owner
         @self.tree.interaction_check
         async def global_interaction_check(interaction: discord.Interaction) -> bool:
+            logger.info(f"Interaction check: User ID: {interaction.user.id}, Owner ID: {Config.OWNER_ID}")
             if interaction.user.id == Config.OWNER_ID:
                 return True
+            logger.warning(f"Unauthorized command attempt by user {interaction.user.id} ({interaction.user.name})")
             try:
                 await interaction.response.send_message(
                     "Only the bot owner is authorized to use commands.",
                     ephemeral=True
                 )
-            except Exception:
-                pass
+            except Exception as e:
+                logger.error(f"Failed to send unauthorized message response: {e}")
             return False
 
     async def get_dynamic_prefix(self, bot, message: discord.Message) -> str:
