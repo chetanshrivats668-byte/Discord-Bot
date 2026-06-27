@@ -591,11 +591,7 @@ class Events(commands.Cog):
     @commands.Cog.listener()
     async def on_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
         """Global error handler for Slash Commands."""
-        if isinstance(error, app_commands.CheckFailure):
-            # Already handled in global interaction check
-            return
-
-        elif isinstance(error, app_commands.CommandOnCooldown):
+        if isinstance(error, app_commands.CommandOnCooldown):
             embed = EmbedBuilder.error(
                 description=f"This command is on cooldown. Try again in {round(error.retry_after, 1)} seconds.",
                 title="Cooldown Active"
@@ -622,6 +618,10 @@ class Events(commands.Cog):
             else:
                 await interaction.response.send_message(embed=embed, ephemeral=True)
                 
+        elif isinstance(error, app_commands.CheckFailure):
+            # Already handled in global interaction check
+            return
+            
         else:
             logger.exception(f"Unhandled app command error in slash tree: {error}")
             embed = EmbedBuilder.error(
