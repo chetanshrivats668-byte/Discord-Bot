@@ -36,7 +36,7 @@ def is_admin_app_command():
 # Custom check to verify if bot has admin/moderation permissions before running moderation tools
 def bot_has_permissions(**perms):
     """Check if the bot has required permissions in the current guild/channel."""
-    def predicate(interaction: discord.Interaction) -> bool:
+    async def predicate(interaction: discord.Interaction) -> bool:
         if interaction.guild is None:
             return False
         bot_member = interaction.guild.me
@@ -45,6 +45,16 @@ def bot_has_permissions(**perms):
             if getattr(bot_member.guild_permissions, perm) != value
         ]
         if missing:
-            raise app_commands.BotMissingPermissions(missing)
+            # Format permission names nicely (e.g. moderate_members -> Moderate Members)
+            missing_formatted = ", ".join(p.replace("_", " ").title() for p in missing)
+            try:
+                await interaction.response.send_message(
+                    f"❌ I am missing the following permission(s) to do that: **{missing_formatted}**.\n"
+                    f"Please go to your server settings and give the bot the required permissions.",
+                    ephemeral=True
+                )
+            except Exception:
+                pass
+            return False
         return True
     return app_commands.check(predicate)
