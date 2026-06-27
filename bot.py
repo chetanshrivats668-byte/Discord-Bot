@@ -42,6 +42,25 @@ class AIResponseBot(commands.Bot):
         self.memory = MemoryService(self.database, Config.MAX_MEMORY_MESSAGES)
         self.ai = AiService(Config.GROQ_API_KEY)
 
+        # Restrict prefix commands to the bot owner
+        @self.check
+        async def globally_restrict_to_owner(ctx: commands.Context) -> bool:
+            return ctx.author.id == Config.OWNER_ID
+
+        # Restrict slash commands to the bot owner
+        @self.tree.interaction_check
+        async def global_interaction_check(interaction: discord.Interaction) -> bool:
+            if interaction.user.id == Config.OWNER_ID:
+                return True
+            try:
+                await interaction.response.send_message(
+                    "Only the bot owner is authorized to use commands.",
+                    ephemeral=True
+                )
+            except Exception:
+                pass
+            return False
+
     async def get_dynamic_prefix(self, bot, message: discord.Message) -> str:
         """Dynamic command prefix resolver based on guild settings."""
         if not message.guild:

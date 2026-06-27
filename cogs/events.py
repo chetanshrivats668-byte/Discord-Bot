@@ -591,7 +591,11 @@ class Events(commands.Cog):
     @commands.Cog.listener()
     async def on_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
         """Global error handler for Slash Commands."""
-        if isinstance(error, app_commands.CommandOnCooldown):
+        if isinstance(error, app_commands.CheckFailure):
+            # Already handled in global interaction check
+            return
+
+        elif isinstance(error, app_commands.CommandOnCooldown):
             embed = EmbedBuilder.error(
                 description=f"This command is on cooldown. Try again in {round(error.retry_after, 1)} seconds.",
                 title="Cooldown Active"
@@ -638,6 +642,14 @@ class Events(commands.Cog):
         if isinstance(error, commands.CommandNotFound):
             return  # Ignore command not found errors to avoid chat spam
             
+        elif isinstance(error, (commands.CheckFailure, commands.NotOwner)):
+            embed = EmbedBuilder.error(
+                description="Only the bot owner is authorized to use commands.",
+                title="Access Denied"
+            )
+            await ctx.reply(embed=embed)
+            return
+
         elif isinstance(error, commands.MissingPermissions):
             embed = EmbedBuilder.error(
                 description=f"You lack the permissions required to run this command: `{', '.join(error.missing_permissions)}`.",
