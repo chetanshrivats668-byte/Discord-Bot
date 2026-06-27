@@ -23,12 +23,18 @@ class AIResponseBot(commands.Bot):
         intents.members = True
         intents.presences = True
 
+        # Configure proxy if available (ignore example placeholder values)
+        proxy_url = Config.PROXY.strip() if Config.PROXY else None
+        if proxy_url and ("proxy_host" in proxy_url or "username:password" in proxy_url):
+            logger.warning("Example proxy placeholder detected in PROXY environment variable. Ignoring it.")
+            proxy_url = None
+
         super().__init__(
             command_prefix=self.get_dynamic_prefix,
             intents=intents,
             owner_id=Config.OWNER_ID if Config.OWNER_ID > 0 else None,
             help_command=None,  # Disable default help command since we'll build a custom help cog
-            proxy=Config.PROXY if Config.PROXY else None
+            proxy=proxy_url
         )
 
         # Initialize services
