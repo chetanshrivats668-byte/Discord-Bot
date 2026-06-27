@@ -272,6 +272,35 @@
             }
         }
 
+        /* Refresh Effect Animations */
+        @keyframes custom-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spin-animate {
+            animation: custom-spin 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes refreshPulse {
+            0% {
+                opacity: 0.5;
+                filter: brightness(1.2) blur(1px);
+            }
+            50% {
+                opacity: 0.8;
+                filter: brightness(1.1) blur(0.5px);
+            }
+            100% {
+                opacity: 1;
+                filter: brightness(1) blur(0);
+            }
+        }
+
+        .page-refresh-effect {
+            animation: refreshPulse 0.6s ease-out;
+        }
+
         /* Metrics Cards Grid */
         .metrics-grid {
             display: grid;
@@ -800,7 +829,7 @@
                     </div>
                     <div>
                         <strong style="color: var(--text-primary);">AI Engine Model</strong>
-                        <p style="margin-top: 0.25rem;">Llama-3.3-70b-versatile</p>
+                        <p style="margin-top: 0.25rem;">openai/gpt-oss-20b</p>
                     </div>
                     <div>
                         <strong style="color: var(--text-primary);">Memory Footprint</strong>
@@ -1056,6 +1085,23 @@
 
         // Fetch Live Stats
         async function refreshData() {
+            const refreshBtn = document.querySelector('button[onclick="refreshData()"]');
+            const icon = refreshBtn ? refreshBtn.querySelector('i') : null;
+            
+            // Add animation classes
+            if (icon) {
+                icon.classList.add('spin-animate');
+            }
+            
+            const activePanel = document.querySelector('.tab-panel.active');
+            if (activePanel) {
+                // Remove the class first if it exists to restart the animation
+                activePanel.classList.remove('page-refresh-effect');
+                // Force a reflow to restart CSS animation
+                void activePanel.offsetWidth;
+                activePanel.classList.add('page-refresh-effect');
+            }
+
             try {
                 const res = await fetch('/api/stats');
                 if (!res.ok) throw new Error("API Connection Failed");
@@ -1101,6 +1147,18 @@
                 const statusDot = document.querySelector('.status-dot');
                 statusDot.style.backgroundColor = 'var(--color-danger)';
                 statusDot.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.6)';
+            } finally {
+                // Clean up animation classes after they complete
+                if (icon) {
+                    setTimeout(() => {
+                        icon.classList.remove('spin-animate');
+                    }, 800);
+                }
+                if (activePanel) {
+                    setTimeout(() => {
+                        activePanel.classList.remove('page-refresh-effect');
+                    }, 600);
+                }
             }
         }
 
