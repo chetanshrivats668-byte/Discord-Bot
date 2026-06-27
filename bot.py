@@ -114,11 +114,33 @@ async def main():
     # We will rely on standard try-finally block in async loop.
     from utils.keep_alive import start_web_server
 
+    async def run_bot():
+        while True:
+            try:
+                logger.info("Attempting to connect to Discord...")
+                await bot.start(Config.DISCORD_TOKEN)
+                break
+            except discord.errors.HTTPException as e:
+                if e.status == 429:
+                    logger.error(f"Discord rate limit (429) hit during login. Retrying in 60 seconds... Details: {e}")
+                    await asyncio.sleep(60)
+                else:
+                    logger.exception(f"HTTPException occurred during bot execution: {e}")
+                    await asyncio.sleep(10)
+            except discord.errors.LoginFailure as e:
+                logger.error(f"Login failed: Invalid token. Please check your DISCORD_TOKEN configuration. Bot will not retry connecting. Details: {e}")
+                # Keep the web server alive even if token is invalid so Render remains online
+                while True:
+                    await asyncio.sleep(3600)
+            except Exception as e:
+                logger.exception(f"Unhandled error in bot execution loop. Retrying in 10 seconds: {e}")
+                await asyncio.sleep(10)
+
     try:
         # Start the keep-alive server for Render
         await start_web_server(bot)
         
-        await bot.start(Config.DISCORD_TOKEN)
+        await run_bot()
     except KeyboardInterrupt:
         logger.info("KeyboardInterrupt received. Stopping bot...")
     except Exception as e:
