@@ -42,25 +42,44 @@ class AIResponseBot(commands.Bot):
         self.memory = MemoryService(self.database, Config.MAX_MEMORY_MESSAGES)
         self.ai = AiService(Config.GROQ_API_KEY)
 
-        # Restrict prefix commands to the bot owner
+        # Restrict prefix commands to whitelisted guilds (or bot owner in DMs)
         @self.check
-        async def globally_restrict_to_owner(ctx: commands.Context) -> bool:
+        async def globally_restrict_guilds(ctx: commands.Context) -> bool:
+            if ctx.guild:
+                if Config.ALLOWED_GUILDS and ctx.guild.id not in Config.ALLOWED_GUILDS:
+                    return False
+                return True
+            # In DMs, restrict to bot owner only
             return ctx.author.id == Config.OWNER_ID
 
-        # Restrict slash commands to the bot owner
+        # Restrict slash commands to whitelisted guilds (or bot owner in DMs)
         @self.tree.interaction_check
         async def global_interaction_check(interaction: discord.Interaction) -> bool:
-            logger.info(f"Interaction check: User ID: {interaction.user.id}, Owner ID: {Config.OWNER_ID}")
+            if interaction.guild:
+                if Config.ALLOWED_GUILDS and interaction.guild.id not in Config.ALLOWED_GUILDS:
+                    logger.warning(f"Unauthorized command attempt in guild {interaction.guild.id} ({interaction.guild.name}) by user {interaction.user.id}")
+                    try:
+                        await interaction.response.send_message(
+                            "This server is not authorized to use this bot.",
+                            ephemeral=True
+                        )
+                    except Exception as e:
+                        logger.error(f"Failed to send unauthorized guild response: {e}")
+                    return False
+                return True
+            
+            # In DMs, restrict to bot owner only
             if interaction.user.id == Config.OWNER_ID:
                 return True
-            logger.warning(f"Unauthorized command attempt by user {interaction.user.id} ({interaction.user.name})")
+            
+            logger.warning(f"Unauthorized DM command attempt by user {interaction.user.id} ({interaction.user.name})")
             try:
                 await interaction.response.send_message(
-                    "Only the bot owner is authorized to use commands.",
+                    "Only the bot owner is authorized to use commands in DMs.",
                     ephemeral=True
                 )
             except Exception as e:
-                logger.error(f"Failed to send unauthorized message response: {e}")
+                logger.error(f"Failed to send unauthorized DM response: {e}")
             return False
 
     async def get_dynamic_prefix(self, bot, message: discord.Message) -> str:
@@ -110,12 +129,33 @@ class AIResponseBot(commands.Bot):
         logger.info(f"Logged in as {self.user.name} ({self.user.id})")
         logger.info(f"Connected to {len(self.guilds)} guilds.")
         
+        # Check and leave unauthorized guilds on startup
+        if Config.ALLOWED_GUILDS:
+            for guild in list(self.guilds):
+                if guild.id not in Config.ALLOWED_GUILDS:
+                    logger.warning(f"Connected to unauthorized guild on startup: {guild.name} ({guild.id}). Leaving...")
+                    try:
+                        await guild.leave()
+                    except Exception as e:
+                        logger.error(f"Failed to leave guild {guild.id} on startup: {e}")
+
         # Set standard activity status
         activity = discord.Activity(
             type=discord.ActivityType.watching,
             name=f"mentions | {Config.BOT_PREFIX}help"
         )
         await self.change_presence(activity=activity)
+
+    async def on_guild_join(self, guild: discord.Guild) -> None:
+        """Event listener when the bot joins a new guild."""
+        if Config.ALLOWED_GUILDS and guild.id not in Config.ALLOWED_GUILDS:
+            logger.warning(f"Joined unauthorized guild: {guild.name} ({guild.id}). Leaving...")
+            try:
+                await guild.leave()
+            except Exception as e:
+                logger.error(f"Failed to leave guild {guild.id}: {e}")
+        else:
+            logger.info(f"Joined allowed guild: {guild.name} ({guild.id})")
 
     async def close(self) -> None:
         """Graceful shutdown sequence."""

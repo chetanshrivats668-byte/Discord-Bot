@@ -20,6 +20,12 @@ class Config:
     if _owner_id_raw.isdigit():
         OWNER_ID = int(_owner_id_raw)
 
+    # Allowed Guilds handling (comma-separated list of server IDs)
+    _allowed_guilds_raw = os.getenv("ALLOWED_GUILDS", "")
+    ALLOWED_GUILDS: list[int] = []
+    if _allowed_guilds_raw:
+        ALLOWED_GUILDS = [int(x.strip()) for x in _allowed_guilds_raw.split(",") if x.strip().isdigit()]
+
     # Database configuration
     DATABASE_PATH: str = os.path.join("database", "bot.db")
     
