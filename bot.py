@@ -42,17 +42,37 @@ class AIResponseBot(commands.Bot):
         self.memory = MemoryService(self.database, Config.MAX_MEMORY_MESSAGES)
         self.ai = AiService(Config.GROQ_API_KEY)
 
-        # Restrict prefix commands to whitelisted guilds (or bot owner in DMs)
+        # Restrict prefix commands to whitelisted guilds and staff members (or bot owner in DMs)
         @self.check
         async def globally_restrict_guilds(ctx: commands.Context) -> bool:
             if ctx.guild:
                 if Config.ALLOWED_GUILDS and ctx.guild.id not in Config.ALLOWED_GUILDS:
                     return False
-                return True
+                
+                # Check if caller is the bot owner or server owner
+                if ctx.author.id in (Config.OWNER_ID, ctx.guild.owner_id):
+                    return True
+                
+                # Check if caller has staff/moderator permissions or roles
+                member = ctx.author
+                if isinstance(member, discord.Member):
+                    if (member.guild_permissions.administrator or 
+                        member.guild_permissions.manage_messages or 
+                        member.guild_permissions.kick_members or 
+                        member.guild_permissions.ban_members or 
+                        member.guild_permissions.moderate_members):
+                        return True
+                    
+                    staff_keywords = {"admin", "mod", "staff", "moderator"}
+                    for role in member.roles:
+                        role_name_lower = role.name.lower()
+                        if any(kw in role_name_lower for kw in staff_keywords):
+                            return True
+                return False
             # In DMs, restrict to bot owner only
             return ctx.author.id == Config.OWNER_ID
 
-        # Restrict slash commands to whitelisted guilds (or bot owner in DMs)
+        # Restrict slash commands to whitelisted guilds and staff members (or bot owner in DMs)
         @self.tree.interaction_check
         async def global_interaction_check(interaction: discord.Interaction) -> bool:
             if interaction.guild:
@@ -66,7 +86,40 @@ class AIResponseBot(commands.Bot):
                     except Exception as e:
                         logger.error(f"Failed to send unauthorized guild response: {e}")
                     return False
-                return True
+                
+                # Check if user is bot owner, server owner, or has staff/moderator status
+                is_authorized = False
+                if interaction.user.id in (Config.OWNER_ID, interaction.guild.owner_id):
+                    is_authorized = True
+                else:
+                    member = interaction.user
+                    if isinstance(member, discord.Member):
+                        if (member.guild_permissions.administrator or 
+                            member.guild_permissions.manage_messages or 
+                            member.guild_permissions.kick_members or 
+                            member.guild_permissions.ban_members or 
+                            member.guild_permissions.moderate_members):
+                            is_authorized = True
+                        else:
+                            staff_keywords = {"admin", "mod", "staff", "moderator"}
+                            for role in member.roles:
+                                role_name_lower = role.name.lower()
+                                if any(kw in role_name_lower for kw in staff_keywords):
+                                    is_authorized = True
+                                    break
+                
+                if is_authorized:
+                    return True
+                
+                logger.warning(f"Unauthorized command attempt by non-staff user {interaction.user.id} ({interaction.user.name})")
+                try:
+                    await interaction.response.send_message(
+                        "Only the bot owner and server staff are authorized to use commands.",
+                        ephemeral=True
+                    )
+                except Exception as e:
+                    logger.error(f"Failed to send unauthorized staff response: {e}")
+                return False
             
             # In DMs, restrict to bot owner only
             if interaction.user.id == Config.OWNER_ID:
