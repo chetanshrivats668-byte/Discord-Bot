@@ -75,10 +75,13 @@ Fill in the values in your `.env` file:
 ```env
 # Discord Token obtained from Developer Portal
 DISCORD_TOKEN=your_discord_bot_token_here
-# Your personal Discord User ID to authorize owner commands
+# The Discord User ID of the bot developer (owner). 
+# Note: You do NOT need to be the owner/admin of the servers where the bot is installed.
 OWNER_ID=your_discord_user_id_here
 # Prefix for text commands (Defaults to !)
 BOT_PREFIX=!
+# Server Whitelist (comma-separated list of Discord Server IDs). If empty, the bot will allow commands in any server.
+ALLOWED_GUILDS=your_discord_server_ids_here
 
 # Groq API Secret Key
 GROQ_API_KEY=your_groq_api_key_here
